@@ -1,0 +1,90 @@
+name: LiteRoom
+options:
+  bundleIdPrefix: com.personal.literoom
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: YES
+    DEVELOPMENT_TEAM: ""
+    MTLCOMPILER_FLAGS: "-fcikernel"
+    MTLLINKER_FLAGS: "-cikernel"
+targets:
+  LiteRoom:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+        excludes:
+          - App/Info.plist
+    info:
+      path: Sources/App/Info.plist
+      properties:
+        CFBundleDisplayName: LiteRoom
+        CFBundleName: LiteRoom
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIRequiresFullScreen: false
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSPhotoLibraryUsageDescription: "LiteRoom cần quyền truy cập Thư viện Ảnh để nhập nhiều ảnh (bao gồm RAW/CR2) và lưu ảnh sau khi chỉnh sửa."
+        NSPhotoLibraryAddUsageDescription: "LiteRoom cần quyền lưu ảnh chất lượng cao kèm thông số EXIF vào Thư viện Ảnh trên iPad của bạn."
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: "Camera RAW & Photo Images"
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.camera-raw-image
+              - com.canon.cr2-raw-image
+              - com.canon.cr3-raw-image
+              - com.adobe.raw-image
+              - public.image
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.canon.cr2-raw-image
+            UTTypeDescription: "Canon CR2 RAW Image"
+            UTTypeConformsTo:
+              - public.camera-raw-image
+              - public.image
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - cr2
+                - CR2
+          - UTTypeIdentifier: com.canon.cr3-raw-image
+            UTTypeDescription: "Canon CR3 RAW Image"
+            UTTypeConformsTo:
+              - public.camera-raw-image
+              - public.image
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - cr3
+                - CR3
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.literoom.ipad
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MTLCOMPILER_FLAGS: "-fcikernel"
+        MTLLINKER_FLAGS: "-cikernel"
+    schemes:
+      LiteRoom:
+        build:
+          targets:
+            LiteRoom: all

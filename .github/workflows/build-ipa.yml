@@ -1,0 +1,67 @@
+name: Build Unsigned iPadOS IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure XcodeGen is installed
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+          xcodebuild -version
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned .app for iPadOS / iOS
+        run: |
+          xcodebuild clean build \
+            -project LiteRoom.xcodeproj \
+            -scheme LiteRoom \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO
+
+      - name: Package Unsigned .ipa
+        run: |
+          mkdir -p build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/LiteRoom.app build/Payload/
+          cd build && zip -r -y LiteRoom-iPad-unsigned.ipa Payload
+          ls -lh LiteRoom-iPad-unsigned.ipa
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiteRoom-iPad-unsigned-ipa
+          path: build/LiteRoom-iPad-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish Latest IPA Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" build/LiteRoom-iPad-unsigned.ipa \
+            --title "LiteRoom Studio for iPad ($TAG)" \
+            --notes "File cài đặt **LiteRoom-iPad-unsigned.ipa** cho iPad (hỗ trợ đầy đủ Canon CR2 & RAW, chỉnh sửa & đồng bộ hàng loạt nhiều ảnh theo phong cách Lightroom tinh gọn). Cài đặt qua AltStore, SideStore, Sideloadly, TrollStore, Feather hoặc ESign." \
+            --latest
