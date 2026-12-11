@@ -15,12 +15,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Ensure XcodeGen is installed
+      - name: Install XcodeGen binary fast
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
           if ! command -v xcodegen >/dev/null 2>&1; then
-            brew install xcodegen
+            curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/xcodegen.zip && \
+            unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen_pkg && \
+            sudo cp -R /tmp/xcodegen_pkg/xcodegen/bin/xcodegen /usr/local/bin/xcodegen && \
+            sudo mkdir -p /usr/local/share/xcodegen && \
+            sudo cp -R /tmp/xcodegen_pkg/xcodegen/share/xcodegen/* /usr/local/share/xcodegen/ || brew install xcodegen
           fi
           xcodegen --version
           xcodebuild -version
@@ -40,6 +44,22 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             AD_HOC_CODE_SIGNING_ALLOWED=NO
+
+      - name: Compile Core Image Metal Kernels (-fcikernel) into default.metallib
+        run: |
+          APP_DIR="build/DerivedData/Build/Products/Release-iphoneos/LiteRoom.app"
+          xcrun -sdk iphoneos metal -fcikernel -target air64-apple-ios16.0 \
+            -c Sources/Shaders/LiteRoomShaders.metal \
+            -o build/LiteRoomShaders_ci.air
+          xcrun -sdk iphoneos metal -fcikernel -target air64-apple-ios16.0 \
+            build/LiteRoomShaders_ci.air \
+            -o "$APP_DIR/default.metallib"
+          METALLIB_SIZE=$(wc -c < "$APP_DIR/default.metallib")
+          echo "Compiled CoreImage default.metallib size: ${METALLIB_SIZE} bytes"
+          if [ "$METALLIB_SIZE" -lt 1000 ]; then
+            echo "ERROR: default.metallib is unexpectedly small (${METALLIB_SIZE} bytes)!"
+            exit 1
+          fi
 
       - name: Package Unsigned .ipa
         run: |
@@ -63,5 +83,5 @@ jobs:
           TAG="v1.0.${{ github.run_number }}"
           gh release create "$TAG" build/LiteRoom-iPad-unsigned.ipa \
             --title "LiteRoom Studio for iPad ($TAG)" \
-            --notes "File cài đặt **LiteRoom-iPad-unsigned.ipa** cho iPad (hỗ trợ đầy đủ Canon CR2 & RAW, chỉnh sửa & đồng bộ hàng loạt nhiều ảnh theo phong cách Lightroom tinh gọn). Cài đặt qua AltStore, SideStore, Sideloadly, TrollStore, Feather hoặc ESign." \
+            --notes "File cài đặt **LiteRoom-iPad-unsigned.ipa** cho iPad (hỗ trợ đầy đủ Canon CR2 & RAW 16-bit, HSL 8 kênh Metal GPU, Tone Curve, chỉnh sửa & đồng bộ hàng loạt nhiều ảnh theo phong cách Lightroom tinh gọn). Cài đặt qua AltStore, SideStore, Sideloadly, TrollStore, Feather hoặc ESign." \
             --latest

@@ -10,7 +10,9 @@ settings:
     SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: YES
     DEVELOPMENT_TEAM: ""
     MTLCOMPILER_FLAGS: "-fcikernel"
-    MTLLINKER_FLAGS: "-cikernel"
+    MTL_COMPILER_FLAGS: "-fcikernel"
+    OTHER_METAL_FLAGS: "-fcikernel"
+    MTLLINKER_FLAGS: "-fcikernel"
 targets:
   LiteRoom:
     type: application
@@ -82,7 +84,9 @@ targets:
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MTLCOMPILER_FLAGS: "-fcikernel"
-        MTLLINKER_FLAGS: "-cikernel"
+        MTL_COMPILER_FLAGS: "-fcikernel"
+        OTHER_METAL_FLAGS: "-fcikernel"
+        MTLLINKER_FLAGS: "-fcikernel"
     schemes:
       LiteRoom:
         build:
